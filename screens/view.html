@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>Zoxa - Live</title>
+    <style>
+        body {
+            background-color: #000;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            /* Add background cover logic */
+            background-size: cover;
+            background-position: center;
+        }
+        #live-slide {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: clamp(2rem, 5vw, 6rem);
+            white-space: pre-line;
+            position: relative;
+            color: #fff;
+            text-shadow: 1px 1px 3px #000;
+            padding: 20px;
+        }
+        
+        /* FIX THE LABELS IN LIVE VIEW */
+        .slide-label {
+            position: absolute;
+            top: 20px;
+            left: 20px; /* Or right: 20px if RTL */
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #00ff88;
+            background: rgba(0,0,0,0.7);
+            padding: 5px 15px;
+            border-radius: 8px;
+            z-index: 10;
+            text-shadow: none; /* Remove shadow from label */
+        }
+
+        #fullscreen-prompt {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0,0,0,0.8);
+        color: #00ff88;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 1rem;
+        pointer-events: none; /* So it doesn't block clicks */
+        transition: opacity 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div id="fullscreen-prompt">انقر في أي مكان لتفعيل ملء الشاشة</div>
+    <div id="live-slide">Waiting for presentation...</div>
+    
+    <script>
+        // 1. FULLSCREEN LOGIC: Click anywhere to go fullscreen
+        document.addEventListener('click', () => {
+            
+            const prompt = document.getElementById('fullscreen-prompt');
+            if (prompt) prompt.style.opacity = '0';
+
+            const doc = document.documentElement;
+            if (!document.fullscreenElement) {
+                // If not fullscreen, request it
+                if (doc.requestFullscreen) {
+                    doc.requestFullscreen().catch(err => {
+                        console.log(`Error attempting to enable fullscreen: ${err.message}`);
+                    });
+                }
+            } else {
+                // If already fullscreen, exit it
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        });
+
+        // 2. MESSAGE LISTENER
+        window.addEventListener('message', (event) => {
+            const data = event.data;
+            if (data && data.type === 'UPDATE_VIEW') {
+                const slideBox = document.getElementById('live-slide');
+                
+                // Set the HTML (which includes the label + text)
+                slideBox.innerHTML = data.content || '';
+                
+                // Apply the Background Image (if it exists)
+                if (data.bgImage && data.bgImage !== 'none') {
+                    document.body.style.backgroundImage = data.bgImage;
+                    slideBox.style.backgroundColor = 'transparent'; 
+                } else {
+                    document.body.style.backgroundImage = 'none';
+                    slideBox.style.backgroundColor = data.bgColor || '#000';
+                }
+                
+                // Apply Text Color
+                if (data.textColor) {
+                    slideBox.style.color = data.textColor;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

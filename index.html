@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Zoxa - The best offline presentation app for your Arabic church.">
+    <meta name="keywords"
+        content="zoxa, doxa, church app, arabic worship, worship presentation, church software, offline church app">
+    <meta name="author" content="Usef Adel">
+    <title>Zoxa v.2</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="./icons/zoxaset/favicon.svg" type="image/svg+xml">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#121212">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "fuse.js": "./lib/fuse.mjs"
+        }
+    }
+    </script>
+
+    <script>
+        if (location.protocol === "file:") {
+            const status = document.getElementById("offlineStatus");
+            if (status) {
+                status.textContent = "افتح Zoxa عبر GitHub Pages أو خادم محلي؛ لا يدعم التشغيل المباشر من index.html";
+            }
+        } else if ("serviceWorker" in navigator) {
+            let offlineReady = false;
+
+            const setOfflineStatus = (text, ready) => {
+                offlineReady = ready;
+                const status = document.getElementById("offlineStatus");
+                if (!status) return;
+                status.textContent = text;
+                status.classList.toggle("ready", ready);
+            };
+
+            const requestOfflineCacheCheck = () => {
+                const active = navigator.serviceWorker.controller;
+                if (active) {
+                    active.postMessage({ type: "ZOXA_CACHE_APP" });
+                }
+            };
+
+            window.addEventListener("load", async () => {
+                try {
+                    setOfflineStatus("يتم تحميل وحماية الملفات والبيانات للعمل بدون إنترنت...", false);
+
+                    await navigator.serviceWorker.register("./sw.js", {
+                        scope: "./",
+                        updateViaCache: "none",
+                    });
+
+                    await navigator.serviceWorker.ready;
+                    requestOfflineCacheCheck();
+                } catch (error) {
+                    console.error("[SW] Registration failed:", error);
+                    setOfflineStatus("تعذر تجهيز وضع العمل بدون إنترنت", false);
+                }
+            });
+
+            navigator.serviceWorker.addEventListener("controllerchange", requestOfflineCacheCheck);
+
+            navigator.serviceWorker.addEventListener("message", (event) => {
+                if (event.data?.type !== "ZOXA_OFFLINE_READY") return;
+
+                if (event.data.ready) {
+                    setOfflineStatus(
+                        navigator.onLine
+                            ? "جاهز للعمل بدون إنترنت"
+                            : "أنت الآن بدون إنترنت — وضع العمل متاح",
+                        true
+                    );
+                } else {
+                    setOfflineStatus("تعذر تخزين بيانات البحث بالكامل؛ أعد تحميل الصفحة واتصل بالإنترنت", false);
+                }
+            });
+
+            window.addEventListener("offline", () => {
+                setOfflineStatus(
+                    offlineReady
+                        ? "أنت الآن بدون إنترنت — وضع العمل متاح"
+                        : "الإنترنت غير متصل؛ لم تكتمل حماية البيانات بعد",
+                    offlineReady
+                );
+            });
+
+            window.addEventListener("online", () => {
+                setOfflineStatus("متصل بالإنترنت — يتم تحديث البيانات", offlineReady);
+                requestOfflineCacheCheck();
+            });
+        }
+    </script>
+
+</head>
+
+<body>
+    <div class="resizer resizer-v" id="resizerLeft"></div>
+    <div class="resizer resizer-v" id="resizerRight"></div>
+    <div class="resizer resizer-h" id="resizerFooter"></div>
+
+    <!-- Navigation Bar -->
+    <nav>
+        <div id="right">
+            <h1>zoxa</h1>
+        </div>
+
+        <div id="middle">
+            <button id="Slides">الشرائح</button>
+            <button id="Editor">المحرر</button>
+        </div>
+
+        <div id="left">
+            <button id="settings">الاعدادات</button>
+            <button id="news">ما الجديد</button>
+            <button id="liveBtn">ابدء العرض</button>
+        </div>
+    </nav>
+
+    <!-- Left Sidebar (Search & Quick Actions) -->
+    <aside id="leftside">
+        <div id="searchbar">
+            <img src="./icons/search.svg" alt="searchIcon" />
+            <input type="text" id="search" name="searchbar" placeholder="ابحث عن ترنيمه او ايه">
+        </div>
+
+        <!-- Quick Actions (Visible by default) -->
+        <div id="searchRBTNS">
+            <button id="searchSongsOnly" class="quickActionBtns">ابحث عن الترانيم فقط</button>
+            <button id="searchBibleOnly" class="quickActionBtns">ابحث عن الكتاب المقدس فقط</button>
+            <button id="openMoniterWindow" class="quickActionBtns">فتح شاشه المراقبه</button>
+            <button id="addChurchLogo" class="quickActionBtns">اضافة شعار الكنيسه</button>
+            <button id="removeChurchlogo" class="quickActionBtns">ازاله شعار الكنيسه</button>
+            <button id="addCountdown" class="quickActionBtns">اضافة عداد تنازلي</button>
+            <button id="addNote" class="quickActionBtns">اضافة ملاحظه شريحه/ملاحظه/ترنيمه</button>
+            <button id="addBg" class="quickActionBtns">اضافة الخلفيه</button>
+            <button id="removeBg" class="quickActionBtns">ازالة الخلفيه</button>
+        </div>
+
+        <!-- Search Results (Hidden by default) -->
+        <div id="searchResult" style="padding: 10px; overflow-y: auto;">انت هنا</div>
+    </aside>
+
+    <!-- Center Stage (Slides & Editor) -->
+    <main>
+        <div id="slides" class="slides"></div>
+
+        <div id="editorView" class="hidden">
+            <!-- selected slide to see before you submit -->
+            <div id="showSelectedSlide">
+
+            </div>
+            <!-- Editor tools go here -->
+            <div id="imgOrClrBtns">
+                <!-- to select image or color -->
+                <button id="chooseClrBtn">لون</button>
+                <button id="chooseImagebtn">صوره</button>
+            </div>
+            <div id="bgColorSelector" class="hidden">
+                اختر لون الخلفيه
+                <input id="background-color" type="color" value="#121212" aria-label="اختيار لون الخلفية" />
+                <label for="bgManual">اكتب لون يدوي hex color</label>
+                <input id="bgManual" type="text" placeholder="#121212" aria-label="اختيار لون الخلفية"
+                    spellcheck="false" maxlength="8" dir="rtl" />
+            </div>
+            <div id="imgSelector">
+                <div id="dragAndDrop">
+                    <span class="drop-text" id="DropZone">اسحب صورة أو فيديو للخلفية هنا أو اضغط للاختيار</span>
+                    <input type="file" name="chooseFile" id="fileChoose" accept="image/*,video/*">
+                </div>
+            </div>
+            <div id="fontColorSelector">
+                اختر لون الخط
+                <input id="font-color" type="color" value="#ffffff" aria-label="اختيار الخط" />
+                <label for="fontClrManual">اكتب لون الخط يدوي hex color</label>
+                <input type="text" id="fontClrManual" placeholder="#ffffff" aria-label="اختيار الخط" spellcheck="false"
+                    maxlength="8" dir="rtl" />
+            </div>
+            <div id="alignText">
+                <button id="leftAlign">left</button>
+                <button id="rightAlign">right</button>
+                <button id="middleALign">middle</button>
+                <button id="leftTopAlign">top left align</button>
+                <button id="middleTopALign">middle top aLign</button>
+                <button id="rightTopAlign">right top align</button>
+                <button id="leftBottomALign">left Bottom align</button>
+                <button id="middleBottomAlign">middle Bottom align</button>
+                <button id="rightBottomAlign">right bottom align</button>
+            </div>
+            <div id="textShadow">
+                <label for="textShadow">ظل النص</label>
+                <input type="range" name="textShadow" id="textShadow" min="0" max="100" value="0">
+                <p id="textShadowInput">0</p>
+            </div>
+            <div id="textShadowClrBlr">
+                <div id="blurCtrls">
+                    <label for="blurShadow">طمس ظل النص</label>
+                    <input type="number" id="blurShadow" placeholder="10" aria-label="طمس الظل" spellcheck="false"
+                        maxlength="3" dir="rtl" />
+                </div><br>
+                <div id="colorCtrls">
+                    <label for="colorShadow">اختيار لون الظل</label>
+                    <input type="color" name="colorShadow" id="colorShadow" />
+                </div><br>
+                <div id="nmbrOfLinesCtrl">
+                    <label for="nmbrOfLinesInput">اختار عدد السطور</label>
+                    <input type="number" min="1" id="nmbrOfLinesInput">
+                </div><br>
+                <div id="submitBtns">
+                    <button id="submitForThisSongonly">تاكيد لهذه الترنيمه</button>
+                    <button id="submitAsTheme">تاكيد سمه</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Right Sidebar (Preview & Setlist) -->
+    <aside id="rightside">
+        <div id="preview">
+            <div id="previewWin"></div>
+            <div id="previewControlls">
+                <button id="prevBtn">السابق</button>
+                <button id="nextBtn">التالي</button>
+                <button id="blankBtn">شاشه فارغه</button>
+                <button id="clearbtn">مسح</button>
+            </div>
+            <div id="setlist" class="setlist">
+                <button id="addSection">+</button>
+                <hr>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Footer -->
+    <footer>
+        <div id="sections">
+            <button id="mediaBtn" class="footerTab">الوسائط</button>
+            <button id="templatesBtn" class="footerTab">القوالب</button>
+            <button id="overlayBtn" class="footerTab">الطبقات</button>
+            <button id="lowerThirdBtn" class="footerTab">الشريط السفلي</button>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODALS -->
+    <!-- ========================================== -->
+
+    <!-- What's New Modal -->
+    <div class="hidden modal-overlay" id="whatNew">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h2>ما الجديد</h2>
+                <button id="closeNewsBtn" class="icon-btn">x</button>
+            </div>
+            <div class="modal-body">
+                <h3>تحديث 2.0</h3>
+                <ul>
+                    <li>تم اعادة بناء الواجهة بالكامل لتصبح اسرع و اخف</li>
+                    <li>اضافة محرك بحث جديد (ترانيم + كتاب المقدس)</li>
+                    <li>نظام خلفيات جديد</li>
+                    <li>دعم عمل بدون انترنت</li>
+                    <li>شاشة عرض منفصله</li>
+                    <li>اضافة ذكاء اصطناعي صغير لمساعدتك علي الكتابه</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal (Empty for now) -->
+    <div class="hidden modal-overlay" id="setting"></div>
+
+    <!-- Add Logo Modal -->
+    <div id="addlogo" class="hidden modal-overlay">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3>إضافة شعار الكنيسة</h3>
+                <button id="closeLogoBtn" class="icon-btn">x</button>
+            </div>
+            <div class="modal-body" style="text-align: center;">
+                <div id="logoDropZone"
+                    style="border: 2px dashed #888; padding: 40px; border-radius: 10px; cursor: pointer; background: #2a2a2a;">
+                    <p>اسحب صورة الشعار هنا أو اضغط للاختيار</p>
+                    <input type="file" id="logoFileInput" accept="image/*" style="display: none;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Background Modal -->
+    <div id="addBgModal" class="hidden modal-overlay">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3>إضافة خلفية</h3>
+                <button id="closeBgBtn" class="icon-btn">x</button>
+            </div>
+            <div class="modal-body" style="text-align: center;">
+                <div id="bgDropZone"
+                    style="border: 2px dashed #888; padding: 40px; border-radius: 10px; cursor: pointer; background: #2a2a2a;">
+                    <p>اسحب صورة الخلفية هنا أو اضغط للاختيار</p>
+                    <input type="file" id="bgFileInput" accept="image/*" style="display: none;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Countdown Modal -->
+    <div id="addCountDownModal" class="hidden modal-overlay">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3>اضف عدد تنازلي</h3>
+                <button id="closeBtn" class="icon-btn">x</button>
+            </div>
+            <div class="modal-body">
+                <h3>اكتب وقت العدد التنازلي</h3>
+                <input type="number" id="countdown" placeholder="5">
+                <h3>الوقت بدقائق فقط</h3>
+            </div>
+            <div class="modal-footer">
+                <button id="countdownClose">اضف الوقت</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Note / Song Modal -->
+    <div id="addNoteModal" class="hidden modal-overlay">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3>إضافة ملاحظة / ترنيمة</h3>
+                <button id="closeNoteBtn" class="icon-btn">x</button>
+            </div>
+            <div class="modal-body">
+                <label>اكتب النص هنا (سطرين فارغين = شريحة جديدة):</label>
+                <textarea id="noteText"
+                    style="width:100%; height:100px; margin-top:10px; padding:10px; background:#1e1e1e; color:#fff; border:1px solid #444;"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button id="applyNoteBtn" class="create-btn">إضافة للشرائح</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Remove Background Modal -->
+    <div id="removeBgModal" class="hidden modal-overlay">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3>إزالة الخلفية</h3>
+                <button id="closeRemoveBgBtn" class="icon-btn">x</button>
+            </div>
+            <div class="modal-body">
+                <p>هل أنت متأكد من إزالة الخلفية من جميع الشرائح؟</p>
+            </div>
+            <div class="modal-footer">
+                <button id="confirmRemoveBgBtn" class="create-btn" style="background-color: #b2332d;">نعم،
+                    إزالة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="resizable.js" defer></script>
+    <script type="module" src="./dist/app.js"></script>
+
+    <div id="offlineStatus" role="status" aria-live="polite"
+        style="position:fixed;z-index:9999;bottom:12px;left:12px;padding:8px 12px;border-radius:8px;background:#5a1f1f;color:#fff;font-family:sans-serif;font-size:13px;direction:rtl">
+        يتم تجهيز وضع العمل بدون إنترنت...
+    </div>
+</body>
+
+</html>
