@@ -7,8 +7,9 @@
     <meta name="description" content="Zoxa - The best offline presentation app for your Arabic church.">
     <meta name="keywords"
         content="zoxa, doxa, church app, arabic worship, worship presentation, church software, offline church app">
+    <meta name="keywords" content="zoxa arabic app, زوكسا, دوكسا,برنامج عرض, برنامج الكنيسه, برنامج تسبيحنا, بديل تسبيحنا, برنامج تسبيح">
     <meta name="author" content="Usef Adel">
-    <title>Zoxa v.2</title>
+    <title>Zoxa</title>
 
     <link rel="stylesheet" href="styles.css">
     <link rel="icon" href="./icons/zoxaset/favicon.svg" type="image/svg+xml">
@@ -95,6 +96,7 @@
                 requestOfflineCacheCheck();
             });
         }
+        console.log("zoxa cached up leave")
     </script>
 
 </head>
@@ -365,11 +367,6 @@
     <!-- Scripts -->
     <script src="resizable.js" defer></script>
     <script type="module" src="./dist/app.js"></script>
-
-    <div id="offlineStatus" role="status" aria-live="polite"
-        style="position:fixed;z-index:9999;bottom:12px;left:12px;padding:8px 12px;border-radius:8px;background:#5a1f1f;color:#fff;font-family:sans-serif;font-size:13px;direction:rtl">
-        يتم تجهيز وضع العمل بدون إنترنت...
-    </div>
 </body>
 
 </html>
