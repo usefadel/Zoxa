@@ -216,20 +216,6 @@ Zoxa supports importing setlists for collaboration and exporting setlists or pre
 
 ---
 
-## Documentation
-
-Learn more from the Zoxa documentation:
-
-- <https://zoxa/docs.com>
-
-## Social
-
-| Instagram | TikTok | Facebook |
-|---|---|---|
-| [Zoxa](https://instagram.com/zoxa) | [Zoxa](https://tiktok.com/@zoxa) | [Zoxa](https://facebook.com/zoxa) |
-
----
-
 # Zoxa — النسخة العربية
 
 <p align="right" dir="rtl">
@@ -334,15 +320,3 @@ npx serve .
 - تحويل عروض PowerPoint إلى شرائح
 - التح��م عن بُعد
 - تطوير Zoxa Studio
-
-## التوثيق
-
-التوثيق: <https://zoxa/docs.com>
-
-## التواصل الاجتماعي
-
-| إنستجرام | تيك توك | فيسبوك |
-|---|---|---|
-| [Zoxa](https://instagram.com/zoxa) | [Zoxa](https://tiktok.com/@zoxa) | [Zoxa](https://facebook.com/zoxa) |
-
-</div>
