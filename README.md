@@ -7,7 +7,7 @@ after a lot of searching I did not find the app that good to use so i decided to
 
 ---
 
-![[zoxa-UI.png]]
+![zoxa-UI.png](readmeImg/zoxa-ui.png)
 
 
 ---
@@ -125,7 +125,7 @@ theme will be applied globally on everything slides/notes/songs/bible(will not b
 monitor window is simple but
 the monitor window is the window will be shown to the team on the stage 
 it will have main slide next slide and time/chords 
-![[Add a subheading_20261024_233424_0000.png]]
+![Add a subheading_20261024_233424_0000.png](readmeImg/Add%20a%20subheading_20261024_233424_0000.png)
 a quick preview on the moniter screen
 you will add the chords manaully
 ### view window
